@@ -1,5 +1,7 @@
 # MyPortfolio Mobile
 
+[![CI](https://github.com/khansakkh/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/khansakkh/myportofolio_mobile/actions/workflows/main.yaml)
+
 Aplikasi portofolio Flutter milik Khansa Khairunnisa Haikal (2506536465), PBP C. Proyek ini melanjutkan Tutorial 08, Tugas 7, dan Tutorial 09 PBP Gasal 2026/2027.
 
 ## Menjalankan aplikasi
@@ -160,7 +162,7 @@ flutter analyze
 flutter test
 ```
 
-Workflow `.github/workflows/ci.yml` menjalankan pemeriksaan dan generator model.
+Workflow `.github/workflows/main.yaml` menjalankan pemeriksaan dan generator model.
 Job `build_apk` menunggu job pemeriksaan berhasil, membangun APK release, dan
 mengunggahnya sebagai artefak `app-release-apk`. Variabel repositori `API_BASE_URL`
 dapat diisi dengan URL backend yang sudah di-deploy; nilai kosong memakai alamat
@@ -207,3 +209,79 @@ ChatGPT/Codex (OpenAI) membantu membaca PDF, memeriksa model Education pada proy
 - `flutter test --no-pub`: suite tidak dapat dimuat karena WebSocket localhost diblokir (`SocketException` 10057). Tes widget Edukasi sudah disertakan untuk alur kartu, tombol kembali perangkat, drawer/Home, validasi, ringkasan, serta layar 360 x 640 dengan inset keyboard. Hasil ini **belum membuktikan tes widget lulus**; jalankan kembali di terminal lokal tanpa pembatasan tersebut atau lewat CI.
 
 - Tes API Dart (`test/api_client_test.dart`): **6 tes lulus**.
+
+### Assignment 9
+
+Edukasi sekarang terhubung ke DRF, melanjutkan formulir Tugas 8. Halaman daftar dan detail terbuka untuk publik. Formulir meminta login, lalu mengirim data ke server dengan token. Ringkasan sukses muncul setelah respons POST berhasil, bukan sekadar setelah validasi lokal. Sesudah konfirmasi, daftar dibuka atau dimuat ulang agar data baru terlihat. Bagian Tugas 8 di atas menjelaskan implementasi pada commit tugas tersebut; mulai Assignment 9, tombol Simpan menggunakan backend dan membutuhkan autentikasi.
+
+| Model Dart | Field DRF | Perilaku |
+| --- | --- | --- |
+| id | id | Integer dari server, tidak ikut POST |
+| institutionName | institution_name | Teks wajib, maksimal 255 karakter |
+| degree | degree | Teks wajib, maksimal 255 karakter |
+| startYear | start_year | Integer, diisi dengan tahun empat digit |
+| endYear | end_year | Integer nullable; kosong dikirim sebagai null |
+| starCount | star_count | Metadata read-only, default 0 |
+| isStarred | is_starred | Metadata read-only, default false |
+| starredByNames | starred_by_names | Metadata read-only, default string kosong |
+
+Endpoint yang dipakai adalah **`/api/v1/education/`**, sesuai `main/api_urls.py` backend (nama bagiannya tunggal). Semua field respons ditampilkan pada halaman detail. Tombol muat ulang di AppBar dan pull-to-refresh tersedia; kondisi loading, kosong, dan error dengan Retry ditangani secara terpisah. Bila POST mendapat 401, token lokal langsung dihapus tanpa menunggu permintaan logout, lalu aplikasi membuka login. Isian tetap tersedia, dan pengiriman ulang hanya dilakukan setelah pengguna menekan Simpan lagi. Respons 400/403 atau gangguan jaringan tidak menghapus isian maupun menampilkan konfirmasi sukses.
+
+#### Setup integrasi
+
+Backend Django: [khansakkh/myportofolio](https://github.com/khansakkh/myportofolio). Serializer dan endpoint Edukasi berada di `main/serializers.py`, `main/api_views.py`, dan `main/api_urls.py` pada repositori tersebut. Gunakan revisi yang juga memuat endpoint token dari Tutorial 10.
+
+Pada repositori backend, setelah mengaktifkan virtual environment:
+
+```sh
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Gunakan akun superuser milik sendiri untuk menambah edukasi. Backend memang memberikan 403 pada akun biasa; login berhasil tidak otomatis memberi izin mengubah portofolio. Jangan memasukkan password atau token ke source maupun README.
+
+Pada repositori Flutter (versi yang diperiksa secara lokal: Flutter 3.47.9 / Dart 3.13.7):
+
+```sh
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Untuk emulator Android, gunakan `flutter run` karena alamat bawaan `http://10.0.2.2:8000` mengarah ke host emulator. Untuk perangkat fisik, gunakan alamat LAN backend yang dapat dijangkau perangkat, atau URL backend HTTPS yang sudah di-deploy. `localhost` pada perangkat fisik menunjuk perangkat itu sendiri. Pada Chrome, backend juga harus mengizinkan origin frontend melalui CORS, termasuk header Authorization dan Content-Type. Konfigurasi development backend Tutorial 10 mengizinkan origin lokal; konfigurasi produksi memakai daftar origin yang diizinkan.
+
+Alamat PWS yang tercantum pada konfigurasi backend adalah `https://khansa-khairunnisa51-myportofolio.pws.cs.ui.ac.id`. Pastikan deployment tersebut sudah memuat endpoint `/api/v1/education/` dan `/api/v1/auth/token/` sebelum memakainya sebagai API_BASE_URL; ketersediaan deployment belum diverifikasi dari lingkungan pengerjaan ini. Tautan repositori backend di atas disediakan untuk menjalankan dan memverifikasi integrasi secara lokal.
+
+#### CI dan APK
+
+Workflow utama adalah [main.yaml](.github/workflows/main.yaml), dengan Flutter 3.47.9 untuk kedua job dan Java 17 untuk Android. Job `build` menggunakan `VeryGoodOpenSource/very_good_workflows` dan menjalankan generator sebelum pemeriksaan. Job `build_apk` hanya berjalan jika build lulus, menghasilkan APK release, dan mengunggah artefak bernama **app-release-apk**. Konfigurasi Android memakai built-in Kotlin milik AGP 9, sesuai build script proyek. Nilai `android.builtInKotlin` dibuat eksplisit agar tool Flutter tidak otomatis menonaktifkannya.
+
+Untuk APK yang memakai backend online, isi repository variable `API_BASE_URL` di Settings > Secrets and variables > Actions > Variables dengan URL deployment yang sudah diverifikasi. Bila variabel kosong, APK memakai alamat emulator bawaan dan memerlukan backend lokal. Setelah push, buka [GitHub Actions](https://github.com/khansakkh/myportofolio_mobile/actions/workflows/main.yaml), pilih run pada commit yang dikumpulkan, pastikan kedua job hijau, lalu unduh `app-release-apk` dari bagian Artifacts. Badge di atas menunjukkan status workflow secara langsung; build lokal tidak membuktikan run GitHub sudah hijau atau artefak sudah terunggah.
+
+#### Jawaban reflektif
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` menghasilkan pemetaan yang sama di semua pemanggilan, misalnya `institutionName` menjadi `institution_name` dan `startYear` menjadi `start_year`. Widget cukup membangun objek Education dengan tipe yang jelas. `@JsonKey(includeToJson: false)` mencegah id server dan metadata bintang ikut dikirim ketika membuat data. Ini mencegah bug seperti mengirim `endYear: ''` padahal serializer menerima integer atau null, atau memakai key camelCase yang tidak dikenali DRF. Model ini menggunakan id integer sesuai Education Django, berbeda dari UUID pada Project. Generator tetap perlu diperiksa terhadap serializer asli; ia tidak memperbaiki model yang keliru dengan sendirinya.
+
+2. Future dibuat di `initState()` agar satu instance halaman memulai satu pengambilan data, bukan mengirim GET lagi setiap `build()` dipanggil akibat perubahan tampilan. Refresh dan Retry sengaja mengganti Future tersebut. `ApiException` mempertahankan status HTTP serta pesan respons sehingga UI dapat membedakan 401, 403, dan error lain. Mengembalikan null pada respons gagal akan mencampur kegagalan server dengan kondisi daftar kosong, serta menghilangkan informasi yang dibutuhkan untuk login ulang.
+
+3. SessionAuthentication mengandalkan cookie session yang diberikan Django setelah login dan tetap cocok untuk halaman web Django, termasuk alur form yang memakai CSRF. TokenAuthentication memeriksa header `Authorization: Token <key>` pada setiap request. Flutter memakai token sehingga tidak perlu mengelola cookie session dan CSRF milik form web; untuk Flutter Web, CORS tetap berlaku. Backend mempertahankan SessionAuthentication agar website yang sudah ada masih bisa dipakai, sementara endpoint DRF menerima token untuk aplikasi mobile. Token hanya disimpan dalam memori AuthState; logout mencoba mencabut token server dan selalu membersihkan sesi lokal. Respons 401 pada form Edukasi juga langsung membersihkan token lokal.
+
+4. Job `build` memakai reusable workflow very_good_workflows untuk memasang dependensi, memeriksa format, menjalankan analyzer dan tes Flutter, serta mengumpulkan/memeriksa coverage. Setup tambahan menjalankan build_runner lebih dulu agar model generated tersedia. Batas coverage proyek diatur 0, sehingga itu bukan klaim cakupan penuh; tes tetap harus lulus. Job `build_apk` bergantung pada build, membangun APK release, kemudian mengunggah app-release-apk. Berkas `*.g.dart` diabaikan Git dan analyzer karena merupakan hasil turunan generator. CI membuatnya ulang dari model dan dependensi terkunci di pubspec.lock, sehingga perubahan manual pada hasil generasi tidak menjadi sumber kebenaran lain. Kegagalan generator tetap akan menggagalkan pipeline karena source utama membutuhkan part file tersebut.
+
+#### Penggunaan AI Assignment 9
+
+ChatGPT/Codex (OpenAI) membantu membandingkan PDF dengan serializer/route Django yang sudah ada, membuat model Education, menghubungkan ApiClient dan layar Flutter, memperbarui autentikasi, menyusun tes MockClient/widget, serta memperbarui workflow dan dokumentasi. Prompt pengguna pada giliran ini: “ini zekalian deh”, disertai PDF tugas-9.pdf, setelah pengerjaan Tugas 8 di proyek yang sama. Strategi pengerjaan memakai kontrak backend yang benar terlebih dahulu, lalu menguji pemetaan JSON, header token, status error, dan navigasi. Pemeriksaan menemukan satu lint pada tes dan konfigurasi Kotlin yang bertentangan dengan script Android; keduanya diperbaiki selama iterasi. Bantuan AI tidak menggantikan pemeriksaan run CI, artefak APK, atau pengujian aplikasi terhadap server yang benar-benar dapat diakses. Hasil pemeriksaan dicatat terpisah di bawah berdasarkan keluaran alat, tanpa mengklaim pengujian manual yang belum dilakukan.
+
+#### Hasil pemeriksaan Assignment 9
+
+- Generator JSON: berhasil menghasilkan ulang model Project dan Education. `education.g.dart` tetap diabaikan Git; analyzer juga mengecualikan `**/*.g.dart`.
+- Format Dart: seluruh 23 berkas di lib dan test rapi.
+- `flutter analyze --no-pub`: **No issues found** pada pemeriksaan terakhir.
+- Tes model/ApiClient: **16 tes lulus** (6 tes API yang sudah ada dan 10 tes Edukasi), termasuk header token, field snake_case, nilai nullable/default, serta status 400/401/403/500/503.
+- Backend Django: **27 tes API yang sudah ada lulus**, ditambah **2 skenario token Edukasi lulus** menggunakan Django test client pada salinan backend dan database tes. Skenario tersebut memeriksa POST pemilik benar-benar menyimpan model, GET/detail publik, penolakan token yang dicabut, penolakan akun biasa, dan logout. Ini bukan klaim pengujian browser terhadap deployment PWS.
+- `flutter build web --no-pub`: **berhasil** pada source terakhir.
+- Tes widget Edukasi: kode tes disertakan, tetapi suite belum dapat dimuat karena lingkungan memblokir WebSocket localhost (`SocketException` 10057). Hasil ini belum membuktikan tes widget lulus. Suite mencakup validasi tanpa POST, penyimpanan pada layar sempit, daftar/detail publik, loading/Retry/empty, refresh sesudah POST, error 400/403, dan login ulang 401 tanpa kehilangan isian atau mengirim ulang secara otomatis.
+- Build APK lokal: belum dapat berjalan karena Android SDK tidak tersedia. Workflow menyediakan job release di runner GitHub; keberhasilan job dan keberadaan artefak app-release-apk harus diperiksa setelah push.
+- Status CI dan artefak GitHub belum diverifikasi dari lingkungan pengerjaan ini.
