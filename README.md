@@ -198,7 +198,7 @@ Gunakan langkah setup Flutter di atas, lalu `flutter run -d chrome`. Edukasi bis
 
 #### Penggunaan AI pada Tugas 8
 
-ChatGPT/Codex (OpenAI) membantu membaca PDF, memeriksa model Education pada proyek Django, menambahkan formulir dan navigasi Flutter, menyusun tes serta jawaban reflektif, dan menjalankan pemeriksaan yang tersedia. Prompt pengguna: “do hijack my laptop and kerjain tugas 8”, kemudian klarifikasi “hah not inteliij donggg this is vscode”. Pendekatannya memakai proyek yang sudah ada dan mencocokkan field dengan model, lalu memeriksa validasi, navigasi, dan layout. Keterbatasan hasil AI dan lingkungan pemeriksaan dicatat berdasarkan hasil nyata di bawah; pemeriksaan lokal tidak membuktikan pengumpulan SCELE.
+ChatGPT (OpenAI) membantu membaca PDF, memeriksa model Education pada proyek Django, menambahkan formulir dan navigasi Flutter, menyusun tes serta jawaban reflektif, dan menjalankan pemeriksaan yang tersedia. Prompt pengguna: “do hijack my laptop and kerjain tugas 8”, kemudian klarifikasi “hah not inteliij donggg this is vscode”. Pendekatannya memakai proyek yang sudah ada dan mencocokkan field dengan model, lalu memeriksa validasi, navigasi, dan layout. Keterbatasan hasil AI dan lingkungan pemeriksaan dicatat berdasarkan hasil nyata di bawah; pemeriksaan lokal tidak membuktikan pengumpulan SCELE.
 
 #### Hasil pemeriksaan Tugas 8
 
@@ -272,7 +272,7 @@ Untuk APK yang memakai backend online, isi repository variable `API_BASE_URL` di
 
 #### Penggunaan AI Assignment 9
 
-ChatGPT/Codex (OpenAI) membantu membandingkan PDF dengan serializer/route Django yang sudah ada, membuat model Education, menghubungkan ApiClient dan layar Flutter, memperbarui autentikasi, menyusun tes MockClient/widget, serta memperbarui workflow dan dokumentasi. Prompt pengguna pada giliran ini: “ini zekalian deh”, disertai PDF tugas-9.pdf, setelah pengerjaan Tugas 8 di proyek yang sama. Strategi pengerjaan memakai kontrak backend yang benar terlebih dahulu, lalu menguji pemetaan JSON, header token, status error, dan navigasi. Pemeriksaan menemukan satu lint pada tes dan konfigurasi Kotlin yang bertentangan dengan script Android; keduanya diperbaiki selama iterasi. Bantuan AI tidak menggantikan pemeriksaan run CI, artefak APK, atau pengujian aplikasi terhadap server yang benar-benar dapat diakses. Hasil pemeriksaan dicatat terpisah di bawah berdasarkan keluaran alat, tanpa mengklaim pengujian manual yang belum dilakukan.
+ChatGPT (OpenAI) membantu membandingkan PDF dengan serializer/route Django yang sudah ada, membuat model Education, menghubungkan ApiClient dan layar Flutter, memperbarui autentikasi, menyusun tes MockClient/widget, serta memperbarui workflow dan dokumentasi. Prompt pengguna pada giliran ini: “ini zekalian deh”, disertai PDF tugas-9.pdf, setelah pengerjaan Tugas 8 di proyek yang sama. Strategi pengerjaan memakai kontrak backend yang benar terlebih dahulu, lalu menguji pemetaan JSON, header token, status error, dan navigasi. Pemeriksaan menemukan satu lint pada tes dan konfigurasi Kotlin yang bertentangan dengan script Android; keduanya diperbaiki selama iterasi. Bantuan AI tidak menggantikan pemeriksaan run CI, artefak APK, atau pengujian aplikasi terhadap server yang benar-benar dapat diakses. Hasil pemeriksaan dicatat terpisah di bawah berdasarkan keluaran alat, tanpa mengklaim pengujian manual yang belum dilakukan.
 
 #### Hasil pemeriksaan Assignment 9
 
