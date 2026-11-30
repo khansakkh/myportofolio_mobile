@@ -41,7 +41,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
     final text = (value ?? '').trim();
     if (text.isEmpty) return optional ? null : 'Tahun mulai wajib diisi.';
     if (!RegExp(r'^[0-9]{4}$').hasMatch(text) || int.parse(text) == 0) {
-      return 'Masukkan tahun 4 digit (0001–9999).';
+      return 'Masukkan tahun 4 digit antara 0001 dan 9999.';
     }
     if (optional) {
       final start = int.tryParse(_startYear.text.trim());

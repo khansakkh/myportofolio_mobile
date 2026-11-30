@@ -123,7 +123,10 @@ void main() {
     await save(tester);
     expect(find.text('Kolom ini wajib diisi.'), findsOneWidget);
     expect(find.text('Maksimal 255 karakter.'), findsOneWidget);
-    expect(find.text('Masukkan tahun 4 digit (0001-9999).'), findsOneWidget);
+    expect(
+      find.text('Masukkan tahun 4 digit antara 0001 dan 9999.'),
+      findsOneWidget,
+    );
     expect(find.byType(AlertDialog), findsNothing);
     await fillEducation(tester);
     await tester.enterText(fields.at(3), '2024');

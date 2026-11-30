@@ -285,3 +285,7 @@ ChatGPT/Codex (OpenAI) membantu membandingkan PDF dengan serializer/route Django
 - Tes widget Edukasi: kode tes disertakan, tetapi suite belum dapat dimuat karena lingkungan memblokir WebSocket localhost (`SocketException` 10057). Hasil ini belum membuktikan tes widget lulus. Suite mencakup validasi tanpa POST, penyimpanan pada layar sempit, daftar/detail publik, loading/Retry/empty, refresh sesudah POST, error 400/403, dan login ulang 401 tanpa kehilangan isian atau mengirim ulang secara otomatis.
 - Build APK lokal: belum dapat berjalan karena Android SDK tidak tersedia. Workflow menyediakan job release di runner GitHub; keberhasilan job dan keberadaan artefak app-release-apk harus diperiksa setelah push.
 - Status CI dan artefak GitHub belum diverifikasi dari lingkungan pengerjaan ini.
+
+#### Perbaikan dari log CI pertama
+
+Run pada commit 416689b gagal karena callback setState untuk refresh Edukasi mengembalikan nilai assignment bertipe Future. Callback diubah menjadi blok sinkron, sementara penantian request tetap dilakukan di luar setState. Log juga menunjukkan pesan validasi tahun memakai tanda pisah berbeda dari ekspektasi tes; pesannya sekarang memakai teks yang sama persis. Tes refresh, Retry, dan validasi tetap dipertahankan. Format dan analyzer lulus setelah perbaikan; tes widget lokal masih tertahan WebSocket 10057, sehingga hasil run CI perbaikan dan artefak APK belum diklaim berhasil.
