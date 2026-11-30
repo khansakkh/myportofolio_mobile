@@ -177,3 +177,33 @@ Hasil pemeriksaan lokal Tutorial 10:
   suite dimuat karena lingkungan eksekusi memblokir WebSocket localhost (10057).
   Hasil ini belum membuktikan tes widget lolos; jalankan `flutter test` di lingkungan
   tanpa pembatasan tersebut dan periksa hasil GitHub Actions setelah push.
+
+### Tugas 8
+
+Halaman baru **Tambah Edukasi** ada di `lib/screens/education_form.dart` dan mengikuti model `Education` pada Django: `institution_name`, `degree`, `start_year`, dan `end_year` opsional. Nama institusi dan gelar wajib berisi teks setelah `trim()` dan maksimal 255 karakter. Tahun berupa bilangan empat digit; tahun selesai tidak boleh mendahului tahun mulai. Tahun selesai kosong ditampilkan sebagai “Masih berlangsung”. Formulir ini menampilkan ringkasan lokal sesuai tugas, belum mengirim data edukasi ke backend.
+
+1. **Navigasi.** `Navigator.push()` menambahkan halaman ke stack, sehingga `pop()` dapat menutup halaman tersebut dan kembali ke halaman sebelumnya. `pushReplacement()` mengganti halaman teratas, sehingga halaman yang diganti tidak dapat dibuka kembali lewat tombol Back. `pop()` menghapus route teratas; pada dialog, ini menutup dialog. Kartu Tambah Edukasi memakai `push()`. Opsi Home pada drawer menutup drawer dengan `pop()`, lalu memakai `pushAndRemoveUntil(..., (route) => false)` untuk membuka Home dan membersihkan route sebelumnya. Dengan begitu pengguna tidak kembali ke formulir lama setelah memilih Home.
+
+2. **Struktur halaman.** `Scaffold` menyediakan tempat yang sama untuk AppBar, drawer, dan body. `AppBar` memberi judul halaman, sedangkan komponen `LeftDrawer` yang dipakai bersama menjaga opsi Home, Add Project, dan Add Education konsisten. AppBar di halaman utama dan Tambah Edukasi sama-sama mengambil `Theme.of(context).colorScheme.primary`; teks dan ikon menggunakan warna putih agar terbaca di atas warna utama indigo.
+
+3. **Layout formulir.** `Column` menyusun input dari identitas pendidikan sampai periode tahun agar urutan pengisian jelas. `Padding` memberi ruang di tepi, sedangkan `SizedBox` memisahkan input dan tombol. `SingleChildScrollView` memungkinkan input terakhir dan Simpan digulir saat layar pendek atau keyboard muncul. `SafeArea` menghindari area sistem, dan `ConstrainedBox(maxWidth: 600)` membatasi lebar formulir pada desktop. Grid aksi beradaptasi menjadi dua kolom pada layar kecil dan empat kolom pada layar lebar.
+
+4. **Validasi.** `GlobalKey<FormState>` memberi akses ke state Form. Saat Simpan ditekan, `validate()` menjalankan validator semua field dan menampilkan pesan pada input yang bermasalah. Dialog hanya dibuka ketika hasilnya `true`. Contohnya, institusi berisi tiga spasi ditolak setelah `trim()`, dan tahun mulai 2025 dengan tahun selesai 2024 ditolak karena urutannya salah. `TextInputType.number` hanya menyarankan keyboard angka; pengguna masih bisa menempelkan teks atau mengetik karakter lain dari keyboard desktop, sehingga validator tetap dibutuhkan. Tombol Tutup menutup ringkasan tanpa menghapus isian agar dapat diperbaiki.
+
+#### Menjalankan dan memeriksa Tugas 8
+
+Gunakan langkah setup Flutter di atas, lalu `flutter run -d chrome`. Edukasi bisa dibuka tanpa login dari kartu **Tambah Edukasi** maupun drawer **Add Education**. Uji institusi kosong/spasi, teks lebih dari 255 karakter, tahun nonangka, dan tahun selesai sebelum tahun mulai. Setelah mengisi data valid, tekan Simpan, periksa keempat isian di dialog, lalu Tutup. Coba juga tahun selesai kosong, navigasi Home dari drawer, dan layar selebar 360 piksel dengan keyboard tampil.
+
+#### Penggunaan AI pada Tugas 8
+
+ChatGPT/Codex (OpenAI) membantu membaca PDF, memeriksa model Education pada proyek Django, menambahkan formulir dan navigasi Flutter, menyusun tes serta jawaban reflektif, dan menjalankan pemeriksaan yang tersedia. Prompt pengguna: “do hijack my laptop and kerjain tugas 8”, kemudian klarifikasi “hah not inteliij donggg this is vscode”. Pendekatannya memakai proyek yang sudah ada dan mencocokkan field dengan model, lalu memeriksa validasi, navigasi, dan layout. Keterbatasan hasil AI dan lingkungan pemeriksaan dicatat berdasarkan hasil nyata di bawah; pemeriksaan lokal tidak membuktikan pengumpulan SCELE.
+
+#### Hasil pemeriksaan Tugas 8
+
+- Format seluruh 18 berkas Dart di lib dan test: lulus, tidak ada perubahan format tersisa.
+- `flutter analyze --no-pub`: **No issues found**.
+- `flutter build web --no-pub`: **berhasil**, hasil berada pada `build/web`.
+- `git diff --check`: lulus.
+- `flutter test --no-pub`: suite tidak dapat dimuat karena WebSocket localhost diblokir (`SocketException` 10057). Tes widget Edukasi sudah disertakan untuk alur kartu, tombol kembali perangkat, drawer/Home, validasi, ringkasan, serta layar 360 x 640 dengan inset keyboard. Hasil ini **belum membuktikan tes widget lulus**; jalankan kembali di terminal lokal tanpa pembatasan tersebut atau lewat CI.
+
+- Tes API Dart (`test/api_client_test.dart`): **6 tes lulus**.
