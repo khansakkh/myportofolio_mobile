@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -21,9 +22,24 @@ class ItemCard extends StatelessWidget {
       child: InkWell(
         onTap: () async {
           if (item.name == 'Tambah Edukasi') {
-            await Navigator.push(
+            final allowed = await ensureLoggedIn(context);
+            if (!context.mounted || !allowed) return;
+            final saved = await Navigator.push<bool>(
               context,
               MaterialPageRoute(builder: (_) => const EducationFormPage()),
+            );
+            if (context.mounted && saved == true) {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EducationListScreen()),
+              );
+            }
+            return;
+          }
+          if (item.name == 'Lihat Edukasi') {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EducationListScreen()),
             );
             return;
           }

@@ -23,8 +23,12 @@ class AuthState extends ChangeNotifier {
     } on ApiException {
       rethrow;
     } finally {
-      _token = null;
-      notifyListeners();
+      clearSession();
     }
+  }
+
+  void clearSession() {
+    _token = null;
+    notifyListeners();
   }
 }
